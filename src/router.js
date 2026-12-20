@@ -6,6 +6,8 @@ const routes = [
   { method: 'GET', path: '/api/contacts', handler: handlers.getAll },
   { method: 'GET', path: '/api/contacts/:id', handler: handlers.getOne },
   { method: 'POST', path: '/api/contacts', handler: handlers.create },
+  { method: 'PUT', path: '/api/contacts/:id', handler: handlers.replace },
+  { method: 'PATCH', path: '/api/contacts/:id', handler: handlers.update },
 ];
 
 function matchPath(pattern, pathname) {

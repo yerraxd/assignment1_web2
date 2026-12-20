@@ -69,4 +69,52 @@ async function create(req, res) {
   sendJson(res, 201, { data: contact });
 }
 
-module.exports = { getInfo, getAll, getOne, create };
+async function replace(req, res, { params }) {
+  const contacts = await readAll();
+  const index = contacts.findIndex((c) => c.id === params.id);
+  if (index === -1) {
+    throw new HttpError(404, 'Contact not found');
+  }
+
+  const body = await parseBody(req);
+  const { errors, data } = validateContact(body);
+  if (errors.length > 0) {
+    throw new HttpError(400, 'Validation failed', errors);
+  }
+
+  const existing = contacts[index];
+  contacts[index] = {
+    id: existing.id,
+    ...data,
+    createdAt: existing.createdAt,
+    updatedAt: new Date().toISOString(),
+  };
+  await writeAll(contacts);
+
+  sendJson(res, 200, { data: contacts[index] });
+}
+
+async function update(req, res, { params }) {
+  const contacts = await readAll();
+  const index = contacts.findIndex((c) => c.id === params.id);
+  if (index === -1) {
+    throw new HttpError(404, 'Contact not found');
+  }
+
+  const body = await parseBody(req);
+  const { errors, data } = validateContact(body, true);
+  if (errors.length > 0) {
+    throw new HttpError(400, 'Validation failed', errors);
+  }
+
+  contacts[index] = {
+    ...contacts[index],
+    ...data,
+    updatedAt: new Date().toISOString(),
+  };
+  await writeAll(contacts);
+
+  sendJson(res, 200, { data: contacts[index] });
+}
+
+module.exports = { getInfo, getAll, getOne, create, replace, update };
