@@ -1,7 +1,7 @@
 const http = require('http');
 
 const PORT = process.env.PORT || 3000;
-const { sendJson } = require('./utils');
+const { route } = require('./router');
 
 const server = http.createServer((req, res) => {
    const start = Date.now();
@@ -9,7 +9,7 @@ const server = http.createServer((req, res) => {
      const ms = Date.now() - start;
        console.log(`[${new Date().toISOString()}] ${req.method} ${req.url} ${res.statusCode} - ${ms}ms`);
        });  
-    sendJson(res, 200, { message: 'hello' });
+    route(req, res);
 });
 
 server.listen(PORT, () => {
