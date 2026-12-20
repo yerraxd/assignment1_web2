@@ -22,8 +22,16 @@ async function getInfo(req, res) {
   });
 }
 
-async function getAll(req, res) {
-  const contacts = await readAll();
+async function getAll(req, res, { query }) {
+  let contacts = await readAll();
+
+  const group = query.get('group');
+  if (group !== null) {
+    contacts = contacts.filter(
+      (c) => String(c.group).toLowerCase() === group.toLowerCase()
+    );
+  }
+
   sendJson(res, 200, { count: contacts.length, data: contacts });
 }
 
