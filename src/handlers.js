@@ -1,5 +1,7 @@
-const { HttpError, sendJson } = require('./utils');
-const { readAll } = require('./storage');
+const crypto = require('crypto');
+const { HttpError, sendJson, parseBody } = require('./utils');
+const { readAll, writeAll } = require('./storage');
+const { validateContact } = require('./validate');
 const { student, resource } = require('./config');
 
 async function getInfo(req, res) {
@@ -44,4 +46,27 @@ async function getOne(req, res, { params }) {
   sendJson(res, 200, { data: contact });
 }
 
-module.exports = { getInfo, getAll, getOne };
+async function create(req, res) {
+  const body = await parseBody(req);
+  const { errors, data } = validateContact(body);
+  if (errors.length > 0) {
+    throw new HttpError(400, 'Validation failed', errors);
+  }
+
+  const now = new Date().toISOString();
+  const contact = {
+    id: crypto.randomUUID(),
+    ...data,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const contacts = await readAll();
+  contacts.push(contact);
+  await writeAll(contacts);
+
+  res.setHeader('Location', `/api/contacts/${contact.id}`);
+  sendJson(res, 201, { data: contact });
+}
+
+module.exports = { getInfo, getAll, getOne, create };
