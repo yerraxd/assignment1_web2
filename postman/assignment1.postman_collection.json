@@ -1,0 +1,136 @@
+{
+  "info": {
+    "name": "Assignment 1 - Contacts API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "contactId", "value": "6d0c1f4e-2b7a-4e55-9c3d-1a8f7e2b4c01" }
+  ],
+  "item": [
+    {
+      "name": "1. GET / (API info)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      }
+    },
+    {
+      "name": "2. GET /api/contacts (list)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/contacts"
+      }
+    },
+    {
+      "name": "3. GET /api/contacts/:id (one)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/contacts/{{contactId}}"
+      }
+    },
+    {
+      "name": "4. POST /api/contacts (create)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('contactId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"phone\": \"+7 700 000 00 00\",\n  \"group\": \"friends\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/contacts"
+      }
+    },
+    {
+      "name": "5. PUT /api/contacts/:id (replace)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test User Updated\",\n  \"email\": \"updated@example.com\",\n  \"phone\": \"+7 700 111 11 11\",\n  \"group\": \"work\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/contacts/{{contactId}}"
+      }
+    },
+    {
+      "name": "6. PATCH /api/contacts/:id (partial update)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"+7 777 777 77 77\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/contacts/{{contactId}}"
+      }
+    },
+    {
+      "name": "7. DELETE /api/contacts/:id",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/contacts/{{contactId}}"
+      }
+    },
+    {
+      "name": "Error 1. Invalid JSON (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{ broken",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/contacts"
+      }
+    },
+    {
+      "name": "Error 2. Validation error (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"abc\",\n  \"group\": \"neighbors\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/contacts"
+      }
+    },
+    {
+      "name": "Error 3. Record not found (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/contacts/does-not-exist"
+      }
+    },
+    {
+      "name": "Error 4. Method not allowed (405)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/contacts"
+      }
+    }
+  ]
+}
