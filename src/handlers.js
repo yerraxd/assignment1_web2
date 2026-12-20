@@ -116,5 +116,17 @@ async function update(req, res, { params }) {
 
   sendJson(res, 200, { data: contacts[index] });
 }
+async function remove(req, res, { params }) {
+  const contacts = await readAll();
+  const index = contacts.findIndex((c) => c.id === params.id);
+  if (index === -1) {
+    throw new HttpError(404, 'Contact not found');
+  }
 
-module.exports = { getInfo, getAll, getOne, create, replace, update };
+  contacts.splice(index, 1);
+  await writeAll(contacts);
+
+  sendJson(res, 204);
+}
+
+module.exports = { getInfo, getAll, getOne, create, replace, update, remove };
