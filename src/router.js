@@ -1,6 +1,9 @@
 const { sendJson } = require('./utils');
 
-const routes = [];
+const handlers = require('./handlers');
+const routes = [
+    { method: 'GET', path: '/', handler: handlers.getInfo },
+];
 
 function route(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
