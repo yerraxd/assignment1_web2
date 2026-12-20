@@ -1,31 +1,51 @@
-const { sendJson } = require('./utils');
 const handlers = require('./handlers');
+const { sendError } = require('./utils');
 
 const routes = [
   { method: 'GET', path: '/', handler: handlers.getInfo },
+  { method: 'GET', path: '/api/contacts', handler: handlers.getAll },
+  { method: 'GET', path: '/api/contacts/:id', handler: handlers.getOne },
 ];
 
-function route(req, res) {
+function matchPath(pattern, pathname) {
+  const patternParts = pattern.split('/').filter(Boolean);
+  const pathParts = pathname.split('/').filter(Boolean);
+
+  if (patternParts.length !== pathParts.length) {
+    return null;
+  }
+
+  const params = {};
+  for (let i = 0; i < patternParts.length; i++) {
+    if (patternParts[i].startsWith(':')) {
+      params[patternParts[i].slice(1)] = pathParts[i];
+    } else if (patternParts[i] !== pathParts[i]) {
+      return null;
+    }
+  }
+  return params;
+}
+
+async function route(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const allowed = [];
 
   for (const r of routes) {
-    if (r.path !== url.pathname) continue;
+    const params = matchPath(r.path, url.pathname);
+    if (!params) continue;
 
     if (r.method === req.method) {
-      return r.handler(req, res);
+      return r.handler(req, res, { params, query: url.searchParams });
     }
     allowed.push(r.method);
   }
 
   if (allowed.length > 0) {
     res.setHeader('Allow', allowed.join(', '));
-    return sendJson(res, 405, {
-      error: { status: 405, message: 'Method not allowed' },
-    });
+    return sendError(res, 405, 'Method not allowed');
   }
 
-  sendJson(res, 404, { error: { status: 404, message: 'Not found' } });
+  sendError(res, 404, 'Route not found');
 }
 
 module.exports = { route };

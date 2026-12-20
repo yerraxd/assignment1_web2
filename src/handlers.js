@@ -1,15 +1,39 @@
-const { sendJson } = require('./utils');
+const { HttpError, sendJson } = require('./utils');
+const { readAll } = require('./storage');
+const { student, resource } = require('./config');
 
-function getInfo(req, res) {
+async function getInfo(req, res) {
   sendJson(res, 200, {
     data: {
-      fullName: 'Orynbassarov Yerassyl',
-      group: 'SE-2530',
-      variant: 0,
-      resource: 'tasks',
-      endpoints: ['GET /'],
+      fullName: student.fullName,
+      group: student.group,
+      variant: student.variant,
+      resource,
+      endpoints: [
+        'GET /',
+        'GET /api/contacts',
+        'GET /api/contacts/:id',
+        'POST /api/contacts',
+        'PUT /api/contacts/:id',
+        'PATCH /api/contacts/:id',
+        'DELETE /api/contacts/:id',
+      ],
     },
   });
 }
 
-module.exports = { getInfo };
+async function getAll(req, res) {
+  const contacts = await readAll();
+  sendJson(res, 200, { count: contacts.length, data: contacts });
+}
+
+async function getOne(req, res, { params }) {
+  const contacts = await readAll();
+  const contact = contacts.find((c) => c.id === params.id);
+  if (!contact) {
+    throw new HttpError(404, 'Contact not found');
+  }
+  sendJson(res, 200, { data: contact });
+}
+
+module.exports = { getInfo, getAll, getOne };
