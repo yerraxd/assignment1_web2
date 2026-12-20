@@ -1,9 +1,10 @@
 const http = require('http');
 
 const PORT = process.env.PORT || 3000;
+const { sendJson } = require('./utils');
 
 const server = http.createServer((req, res) => {
-  res.end('hello');
+  sendJson(res, 200, { message: 'hello' });
 });
 
 server.listen(PORT, () => {
