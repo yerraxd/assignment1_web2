@@ -1,0 +1,21 @@
+{
+  "name": "assignment1_yerassyl",
+  "version": "1.0.0",
+  "description": "JSON API in pure Node.js without frameworks",
+  "main": "src/server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yerraxd/assignment1_web2.git"
+  },
+  "keywords": [],
+  "author": "Yerassyl Orynbassarov",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/yerraxd/assignment1_web2/issues"
+  },
+  "homepage": "https://github.com/yerraxd/assignment1_web2#readme"
+}
